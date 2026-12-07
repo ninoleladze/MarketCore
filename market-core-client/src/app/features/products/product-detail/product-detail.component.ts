@@ -7,6 +7,7 @@ import { ProductService } from '../../../core/services/product.service';
 import { CartService } from '../../../core/services/cart.service';
 import { ReviewService } from '../../../core/services/review.service';
 import { ToastService } from '../../../core/services/toast.service';
+import { SeoService } from '../../../core/services/seo.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { Product } from '../../../core/models/product.models';
 import { Review } from '../../../core/models/review.models';
@@ -29,6 +30,7 @@ export class ProductDetailComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   readonly auth = inject(AuthService);
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly seo = inject(SeoService);
 
   product: Product | null = null;
   reviews: Review[] = [];
@@ -86,14 +88,57 @@ export class ProductDetailComponent implements OnInit {
       next: p => {
         this.product = p;
         this.loading = false;
+        this.applySeo(p);
         this.cdr.markForCheck();
         this.loadReviews(id);
       },
       error: () => {
         this.toast.error('Product not found.');
+        this.seo.update({ title: 'Product Not Found', noindex: true });
         this.loading = false;
         this.cdr.markForCheck();
       }
+    });
+  }
+
+  /** Unique title/description per product + Product structured data for Google rich results. */
+  private applySeo(p: Product): void {
+    const image = p.images?.[0] ?? p.imageUrl;
+    const category = p.categoryName ? ` in ${p.categoryName}` : '';
+    const description = p.description?.trim()
+      ? p.description
+      : `Buy ${p.name}${category} on MarketCore for ${p.price} ${p.currency}. Secure checkout and real-time order tracking.`;
+
+    this.seo.update({
+      title: p.categoryName ? `${p.name} – ${p.categoryName}` : p.name,
+      description,
+      image,
+      type: 'product',
+      noindex: !p.isActive
+    });
+
+    this.seo.setJsonLd({
+      '@context': 'https://schema.org',
+      '@type': 'Product',
+      name: p.name,
+      description,
+      ...(image && { image: p.images?.length ? p.images : [image] }),
+      sku: p.id,
+      ...(p.categoryName && { category: p.categoryName }),
+      offers: {
+        '@type': 'Offer',
+        url: location.origin + location.pathname,
+        price: p.price,
+        priceCurrency: p.currency,
+        availability: p.stockQuantity > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock'
+      },
+      ...(p.reviewCount && p.averageRating && {
+        aggregateRating: {
+          '@type': 'AggregateRating',
+          ratingValue: p.averageRating,
+          reviewCount: p.reviewCount
+        }
+      })
     });
   }
 

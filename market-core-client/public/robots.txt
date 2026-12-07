@@ -1,0 +1,15 @@
+# MarketCore — crawl rules
+# Private / user-specific pages have no search value and should not use crawl budget.
+User-agent: *
+Disallow: /cart
+Disallow: /checkout
+Disallow: /orders
+Disallow: /profile
+Disallow: /admin
+Disallow: /categories
+Disallow: /products/create
+# /auth/* pages are NOT blocked here on purpose: they carry <meta name="robots" content="noindex">,
+# and Google can only see that tag if it is allowed to crawl the page.
+
+# Add once the site has a public domain and a generated sitemap:
+# Sitemap: https://YOUR-DOMAIN/sitemap.xml
