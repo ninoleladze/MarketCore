@@ -3,11 +3,12 @@ import { RouterOutlet } from '@angular/router';
 import { NavbarComponent } from './shared/components/navbar/navbar.component';
 import { FooterComponent } from './shared/components/footer/footer.component';
 import { ToastNotificationComponent } from './shared/components/toast-notification/toast-notification.component';
+import { ApiStatusBannerComponent } from './shared/components/api-status-banner/api-status-banner.component';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, NavbarComponent, FooterComponent, ToastNotificationComponent],
+  imports: [RouterOutlet, NavbarComponent, FooterComponent, ToastNotificationComponent, ApiStatusBannerComponent],
   template: `
     <div id="cursor-dot"></div>
     <div id="cursor-ring"></div>
@@ -17,6 +18,7 @@ import { ToastNotificationComponent } from './shared/components/toast-notificati
     </main>
     <app-footer />
     <app-toast-notification />
+    <app-api-status-banner />
   `,
   styles: [`
     :host { display: flex; flex-direction: column; min-height: 100vh; }

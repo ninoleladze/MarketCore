@@ -168,16 +168,38 @@ public static class InfrastructureServiceCollectionExtensions
         return services;
     }
 
-    private static string ParseMySqlUrl(string url)
+    /// <summary>
+    /// Converts a <c>mysql://user:pass@host:port/db?ssl-mode=REQUIRED</c> URL (Aiven, Railway,
+    /// TiDB Cloud, ...) into a MySqlConnector connection string. Credentials are URL-decoded
+    /// and the <c>ssl-mode</c> query parameter is honoured, because managed MySQL providers
+    /// reject unencrypted connections.
+    /// </summary>
+    public static string ParseMySqlUrl(string url)
     {
         var uri = new Uri(url);
-        var userInfo = uri.UserInfo.Split(':');
-        var user = userInfo[0];
-        var password = userInfo.Length > 1 ? userInfo[1] : string.Empty;
+        var userInfo = uri.UserInfo.Split(':', 2);
+        var user = Uri.UnescapeDataString(userInfo[0]);
+        var password = userInfo.Length > 1 ? Uri.UnescapeDataString(userInfo[1]) : string.Empty;
         var host = uri.Host;
         var port = uri.Port > 0 ? uri.Port : 3306;
-        var database = uri.AbsolutePath.TrimStart('/');
-        return $"Server={host};Port={port};Database={database};User={user};Password={password};";
+        var database = Uri.UnescapeDataString(uri.AbsolutePath.TrimStart('/'));
+
+        var connectionString =
+            $"Server={host};Port={port};Database={database};User={user};Password={password};";
+
+        var sslMode = uri.Query.TrimStart('?')
+            .Split('&', StringSplitOptions.RemoveEmptyEntries)
+            .Select(pair => pair.Split('=', 2))
+            .Where(kv => kv.Length == 2 &&
+                         (kv[0].Equals("ssl-mode", StringComparison.OrdinalIgnoreCase) ||
+                          kv[0].Equals("sslmode", StringComparison.OrdinalIgnoreCase)))
+            .Select(kv => Uri.UnescapeDataString(kv[1]).Replace("_", string.Empty))
+            .FirstOrDefault();
+
+        if (!string.IsNullOrWhiteSpace(sslMode))
+            connectionString += $"SslMode={sslMode};";
+
+        return connectionString;
     }
 
     private static bool TryConnectRedis(string connectionString, IServiceCollection services)

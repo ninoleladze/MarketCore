@@ -13,12 +13,12 @@ import { ToastService }    from '../../core/services/toast.service';
 import { AuthService }     from '../../core/services/auth.service';
 import { Product }  from '../../core/models/product.models';
 import { Category } from '../../core/models/category.models';
-import { LoadingSpinnerComponent } from '../../shared/components/loading-spinner/loading-spinner.component';
+import { ErrorStateComponent } from '../../shared/components/error-state/error-state.component';
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [RouterLink, DecimalPipe, LoadingSpinnerComponent],
+  imports: [RouterLink, DecimalPipe, ErrorStateComponent],
   templateUrl: './home.component.html',
   styleUrl: './home.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -39,6 +39,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   products:   Product[]  = [];
   categories: Category[] = [];
   loading = true;
+  loadFailed = false;
 
   private rafId?: number;
   private scrollHandler?: () => void;
@@ -47,6 +48,14 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   private revealObserver?: IntersectionObserver;
 
   ngOnInit(): void {
+    this.load();
+  }
+
+  load(): void {
+    this.loading = true;
+    this.loadFailed = false;
+    this.cdr.markForCheck();
+
     this.productService.getProducts('', '', 1, 8).subscribe({
       next: result => {
         this.products = result.items ?? [];
@@ -57,12 +66,17 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       },
       error: () => {
         this.loading = false;
+        this.loadFailed = true;
         this.cdr.markForCheck();
       }
     });
 
     this.categoryService.getCategories().subscribe({
-      next: cats => { this.categories = cats ?? []; this.cdr.markForCheck(); },
+      next: cats => {
+        this.categories = cats ?? [];
+        this.cdr.markForCheck();
+        setTimeout(() => this.observeNewRevealElements(), 80);
+      },
       error: () => {}
     });
   }

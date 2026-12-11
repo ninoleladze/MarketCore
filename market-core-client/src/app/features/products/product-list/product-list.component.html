@@ -29,6 +29,10 @@
 
   @if (loading) {
     <app-loading-spinner />
+  } @else if (loadFailed) {
+    <app-error-state
+      title="Couldn't load products"
+      (retry)="load()" />
   } @else if (products.length === 0) {
     <div class="empty-state">
       <div class="empty-icon">&#128722;</div>

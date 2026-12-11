@@ -1,0 +1,36 @@
+# Render Blueprint — deploys the MarketCore API (Docker) on Render's free plan.
+# Render dashboard → New → Blueprint → pick this repository.
+#
+# The database is an external MySQL 8 instance (e.g. Aiven's free MySQL plan).
+# Paste its service URI into DATABASE_URL when Render asks for it:
+#   mysql://avnadmin:<password>@<host>:<port>/defaultdb?ssl-mode=REQUIRED
+services:
+  - type: web
+    name: marketcore-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health/live
+    autoDeploy: true
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: DATABASE_URL
+        sync: false
+      - key: Jwt__Key
+        generateValue: true
+      - key: Jwt__Issuer
+        value: MarketCore
+      - key: Jwt__Audience
+        value: MarketCoreClients
+      - key: Jwt__ExpiryDays
+        value: "7"
+      # Optional — transactional email (verification, password reset, order confirmation)
+      - key: Brevo__ApiKey
+        sync: false
+      - key: Brevo__FromEmail
+        sync: false
+      - key: Brevo__ClientBaseUrl
+        value: https://market-core-86ad.vercel.app

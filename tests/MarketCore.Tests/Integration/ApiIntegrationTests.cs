@@ -32,6 +32,26 @@ public sealed class ApiIntegrationTests : IClassFixture<MarketCoreApiFactory>
     }
 
     [Fact]
+    public async Task HealthLive_ReturnsOk_WithJsonStatus()
+    {
+        var response = await _client.GetAsync("/health/live");
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        (await response.Content.ReadAsStringAsync()).Should().Contain("\"status\": \"Healthy\"");
+    }
+
+    [Fact]
+    public async Task Health_ReportsDatabaseAndRedisChecks()
+    {
+        // Redis is absent in tests -> Degraded, which still maps to 200 OK.
+        var response = await _client.GetAsync("/health");
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var body = await response.Content.ReadAsStringAsync();
+        body.Should().Contain("\"database\"").And.Contain("\"redis\"");
+    }
+
+    [Fact]
     public async Task CreateProduct_WithoutToken_ReturnsUnauthorized()
     {
         var response = await _client.PostAsJsonAsync("/api/v1/products", new { Name = "Test" });

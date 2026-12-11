@@ -152,6 +152,10 @@
           </div>
         }
       </div>
+    } @else if (loadFailed) {
+      <app-error-state
+        title="Couldn't load products"
+        (retry)="load()" />
     } @else if (products.length === 0) {
       <div class="empty-state reveal">
         <div class="empty-icon">◎</div>
