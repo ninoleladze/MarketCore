@@ -16,7 +16,7 @@
 | | URL |
 |---|---|
 | 🛍️ **Storefront** (Angular on Vercel) | **https://market-core-86ad.vercel.app** |
-| ⚙️ **API** (Docker on Render) | https://marketcore-api.onrender.com/swagger |
+| ⚙️ **API** (Docker on Render, data on TiDB Cloud) | https://marketcore-api.onrender.com/swagger |
 | ❤️ **Health** | https://marketcore-api.onrender.com/health |
 
 > **Demo login:** `admin@marketcore.dev` / `Password123!` (admin) — or `buyer1@marketcore.dev` / `Password123!` (customer).
@@ -28,6 +28,18 @@
 ---
 
 
+
+## Screenshots
+
+| Home | Catalogue |
+|---|---|
+| ![Home page](docs/screenshots/home.jpg) | ![Product catalogue](docs/screenshots/products.jpg) |
+
+| Product detail |
+|---|
+| ![Product detail](docs/screenshots/product-detail.jpg) |
+
+---
 
 ## Key Features
 
@@ -127,7 +139,7 @@ Angular 21 (market-core-client/)
 | **Containerisation** | Docker + Docker Compose (SQL Server + Redis + API) |
 | **Testing** | xUnit · FluentAssertions · NSubstitute · Testcontainers (MySQL) |
 | **CI** | GitHub Actions — build + unit + integration tests on every push / PR |
-| **Hosting** | Render (API, Docker) · Aiven (MySQL) · Vercel (Angular) |
+| **Hosting** | Render (API, Docker) · TiDB Cloud Starter (MySQL-compatible) · Vercel (Angular) — all on free plans |
 
 ---
 
@@ -419,13 +431,14 @@ MarketCore/
 The production setup costs nothing to run:
 
 ```
-Browser ──► Vercel (Angular SPA) ──► Render (API, Docker, free) ──► Aiven (MySQL 8, free)
+Browser ──► Vercel (Angular SPA) ──► Render (API, Docker, free) ──► TiDB Cloud Starter (MySQL-compatible, free)
 ```
 
-1. **Database — Aiven:** create a free *MySQL* service at [console.aiven.io](https://console.aiven.io) and copy its **Service URI**
-   (`mysql://avnadmin:…@….aivencloud.com:12345/defaultdb?ssl-mode=REQUIRED`).
+1. **Database — TiDB Cloud:** create a free *Starter* instance (MySQL compatible, spending limit \$0, no card) at
+   [tidbcloud.com](https://tidbcloud.com), generate a password under **Connect** and build the URL
+   `mysql://<user>:<password>@<host>:4000/marketcore?ssl-mode=Required`. Any MySQL 8 server works too.
 2. **API — Render:** *New → Blueprint* → pick this repository. [`render.yaml`](render.yaml) creates the
-   `marketcore-api` web service, generates `Jwt__Key`, and asks for `DATABASE_URL` — paste the Aiven URI.
+   `marketcore-api` web service, generates `Jwt__Key`, and asks for `DATABASE_URL` — paste that URL.
    Migrations and seed data run automatically on startup. Optionally set `Brevo__ApiKey` / `Brevo__FromEmail` for real emails.
 3. **Frontend — Vercel:** `market-core-client/` is the project root. The API URL lives in
    [`environment.ts`](market-core-client/src/environments/environment.ts) — point it at the Render URL if it differs.

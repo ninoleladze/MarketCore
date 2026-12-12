@@ -1,9 +1,9 @@
 # Render Blueprint — deploys the MarketCore API (Docker) on Render's free plan.
 # Render dashboard → New → Blueprint → pick this repository.
 #
-# The database is an external MySQL 8 instance (e.g. Aiven's free MySQL plan).
+# The database is an external MySQL-compatible instance (e.g. a free TiDB Cloud Starter instance).
 # Paste its service URI into DATABASE_URL when Render asks for it:
-#   mysql://avnadmin:<password>@<host>:<port>/defaultdb?ssl-mode=REQUIRED
+#   mysql://<user>:<password>@<host>:4000/marketcore?ssl-mode=Required
 services:
   - type: web
     name: marketcore-api
