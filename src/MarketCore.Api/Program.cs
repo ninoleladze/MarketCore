@@ -8,6 +8,7 @@ using MarketCore.Infrastructure.Extensions;
 using MarketCore.Infrastructure.Persistence;
 using MarketCore.Infrastructure.Persistence.Seeders;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
@@ -150,8 +151,8 @@ try
     });
 
     builder.Services.AddHealthChecks()
-        .AddDbContextCheck<ApplicationDbContext>("database")
-        .AddCheck<RedisHealthCheck>("redis");
+        .AddDbContextCheck<ApplicationDbContext>("database", tags: ["ready"])
+        .AddCheck<RedisHealthCheck>("redis", tags: ["ready"]);
 
     builder.Services.AddEndpointsApiExplorer();
     builder.Services.AddSwaggerGen(opts =>
@@ -307,7 +308,18 @@ try
         opts.RoutePrefix = "swagger";
     });
 
-    app.MapHealthChecks("/health");
+    // /health/live — the process is up; never touches the database (Render's health check).
+    // /health      — readiness report for the database (MySQL / SQL Server) and Redis, as JSON.
+    app.MapHealthChecks("/health/live", new HealthCheckOptions
+    {
+        Predicate = _ => false,
+        ResponseWriter = HealthResponseWriter.WriteAsync
+    });
+    app.MapHealthChecks("/health", new HealthCheckOptions
+    {
+        Predicate = check => check.Tags.Contains("ready"),
+        ResponseWriter = HealthResponseWriter.WriteAsync
+    });
     app.MapControllers();
 
     app.MapHub<OrderHub>("/hubs/orders");

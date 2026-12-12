@@ -1,6 +1,6 @@
 # MarketCore
 
-> A production-grade full-stack e-commerce platform built with **.NET 8 Clean Architecture** on the backend and **Angular 21** on the frontend — featuring real-time order tracking via **SignalR**, role-based administration, a full shopping cart + checkout flow, and a dark crimson design system.
+> A production-grade full-stack e-commerce platform built with **.NET 8 Clean Architecture** on the backend and **Angular 21** on the frontend — featuring real-time order tracking via **SignalR**, role-based administration, a full shopping cart + checkout flow, and a navy + orange design system.
 
 ![.NET 8](https://img.shields.io/badge/.NET-8.0-512BD4?style=flat-square&logo=dotnet)
 ![Angular](https://img.shields.io/badge/Angular-21-DD0031?style=flat-square&logo=angular)
@@ -9,10 +9,37 @@
 ![Redis](https://img.shields.io/badge/Redis-7-DC382D?style=flat-square&logo=redis)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=flat-square&logo=docker)
 ![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)
+[![CI](https://github.com/ninoleladze/MarketCore/actions/workflows/ci.yml/badge.svg)](https://github.com/ninoleladze/MarketCore/actions/workflows/ci.yml)
+
+## Live Demo
+
+| | URL |
+|---|---|
+| 🛍️ **Storefront** (Angular on Vercel) | **https://market-core-86ad.vercel.app** |
+| ⚙️ **API** (Docker on Render, data on TiDB Cloud) | https://marketcore-api.onrender.com/swagger |
+| ❤️ **Health** | https://marketcore-api.onrender.com/health |
+
+> **Demo login:** `admin@marketcore.dev` / `Password123!` (admin) — or `buyer1@marketcore.dev` / `Password123!` (customer).
+>
+> The API runs on Render's free plan, which sleeps after 15 minutes without traffic. The first request
+> after that takes up to a minute while it wakes up — the storefront shows a *"Waking up the server…"*
+> banner during that time and retries automatically, so just give it a moment.
 
 ---
 
 
+
+## Screenshots
+
+| Home | Catalogue |
+|---|---|
+| ![Home page](docs/screenshots/home.jpg) | ![Product catalogue](docs/screenshots/products.jpg) |
+
+| Product detail |
+|---|
+| ![Product detail](docs/screenshots/product-detail.jpg) |
+
+---
 
 ## Key Features
 
@@ -40,7 +67,7 @@
 - PBKDF2 password hashing via ASP.NET Core Identity
 - Rate limiting — 60 req/min global, 10 req/5s on auth endpoints
 - API versioning (`/api/v1/`)
-- Health check endpoint (`/health`) — SQL Server + Redis
+- Health checks — `/health` (database + Redis, JSON report) and `/health/live` (liveness probe)
 - Serilog structured logging (console + rolling file)
 - Docker Compose with dependency health gates
 
@@ -62,7 +89,7 @@
             │ defines                        │ implements
 ┌───────────▼────────────┐    ┌──────────────▼──────────────────── ┐
 │   MarketCore.Domain    │    │     MarketCore.Infrastructure      │
-│   Entities (DDD AggRoots│   │   EF Core 8 · SQL Server · Redis   │
+│   Entities (DDD AggRoots│   │   EF Core 8 · MySQL · Redis        │
 │   Value Objects        │    │   JWT · PBKDF2 · SignalR Hub       │
 │   Domain Events        │    │   Repositories · UnitOfWork        │
 │   Repository interfaces│    │   OrderHubService · DataSeeder     │
@@ -93,7 +120,7 @@ Angular 21 (market-core-client/)
 | Concern | Technology |
 |---|---|
 | **Backend runtime** | .NET 8 / ASP.NET Core 8 |
-| **ORM** | Entity Framework Core 8 (SQL Server provider) |
+| **ORM** | Entity Framework Core 8 — MySQL 8 (Pomelo) in production · SQL Server for local Docker |
 | **CQRS / Mediator** | MediatR 12 |
 | **Validation** | FluentValidation 11 (MediatR pipeline behavior) |
 | **Real-time** | ASP.NET Core SignalR + `@microsoft/signalr` 10 |
@@ -110,7 +137,9 @@ Angular 21 (market-core-client/)
 | **Change detection** | OnPush throughout |
 | **Fonts** | Google Fonts — Playfair Display + Inter |
 | **Containerisation** | Docker + Docker Compose (SQL Server + Redis + API) |
-| **Testing** | xUnit · FluentAssertions · NSubstitute · Testcontainers |
+| **Testing** | xUnit · FluentAssertions · NSubstitute · Testcontainers (MySQL) |
+| **CI** | GitHub Actions — build + unit + integration tests on every push / PR |
+| **Hosting** | Render (API, Docker) · TiDB Cloud Starter (MySQL-compatible) · Vercel (Angular) — all on free plans |
 
 ---
 
@@ -142,11 +171,10 @@ Domain Events:  OrderPlacedEvent  ·  StockDepletedEvent
 ### Option A — Docker (one command)
 
 ```bash
-git clone https://github.com/your-username/MarketCore.git
+git clone https://github.com/ninoleladze/MarketCore.git
 cd MarketCore
 
-# Copy and configure the JWT key before starting
-cp .env.example .env   # then set JWT__KEY to any 32+ char string
+# Optional: replace the placeholder Jwt__Key in docker-compose.yml with your own 32+ char secret
 
 docker-compose up --build
 ```
@@ -155,7 +183,7 @@ docker-compose up --build
 |---|---|
 | API | `http://localhost:8080` |
 | Swagger UI | `http://localhost:8080/swagger` |
-| Health check | `http://localhost:8080/health` |
+| Health check | `http://localhost:8080/health` · `http://localhost:8080/health/live` |
 
 > The `api` container waits for SQL Server and Redis to pass health checks before starting.
 > Dev seed data (users, categories, products) loads automatically on first run.
@@ -204,7 +232,8 @@ npm start          # → http://localhost:4200
 
 | Variable | Description | Default (Docker) |
 |---|---|---|
-| `ConnectionStrings__DefaultConnection` | SQL Server connection string | `sqlserver` container |
+| `DATABASE_URL` | MySQL URL, e.g. `mysql://user:pass@host:port/db?ssl-mode=REQUIRED` — when set, MySQL is used instead of SQL Server | — (set on Render) |
+| `ConnectionStrings__DefaultConnection` | SQL Server connection string (used when no MySQL variable is set) | `sqlserver` container |
 | `ConnectionStrings__Redis` | Redis connection string | `redis:6379` |
 | `Jwt__Key` | HS256 signing key — **min 32 chars, keep secret** | ⚠️ Must be set |
 | `Jwt__Issuer` | JWT issuer claim | `MarketCore` |
@@ -214,7 +243,7 @@ npm start          # → http://localhost:4200
 
 ---
 
-## Seed Accounts (Development)
+## Seed Accounts
 
 All accounts use password: **`Password123!`**
 
@@ -397,6 +426,27 @@ MarketCore/
 
 ---
 
+## Deployment
+
+The production setup costs nothing to run:
+
+```
+Browser ──► Vercel (Angular SPA) ──► Render (API, Docker, free) ──► TiDB Cloud Starter (MySQL-compatible, free)
+```
+
+1. **Database — TiDB Cloud:** create a free *Starter* instance (MySQL compatible, spending limit \$0, no card) at
+   [tidbcloud.com](https://tidbcloud.com), generate a password under **Connect** and build the URL
+   `mysql://<user>:<password>@<host>:4000/marketcore?ssl-mode=Required`. Any MySQL 8 server works too.
+2. **API — Render:** *New → Blueprint* → pick this repository. [`render.yaml`](render.yaml) creates the
+   `marketcore-api` web service, generates `Jwt__Key`, and asks for `DATABASE_URL` — paste that URL.
+   Migrations and seed data run automatically on startup. Optionally set `Brevo__ApiKey` / `Brevo__FromEmail` for real emails.
+3. **Frontend — Vercel:** `market-core-client/` is the project root. The API URL lives in
+   [`environment.ts`](market-core-client/src/environments/environment.ts) — point it at the Render URL if it differs.
+4. **Check it:** `/health/live` → `Healthy`, `/health` → `database: Healthy` (`redis: Degraded` is expected — the
+   in-memory cache is used when no Redis is configured).
+
+---
+
 ## Development Notes
 
 - **Adding a migration:**
@@ -405,11 +455,12 @@ MarketCore/
     --project src/MarketCore.Infrastructure \
     --startup-project src/MarketCore.Api
   ```
-- **Seeding:** `DataSeeder` runs automatically in `Development`. It is idempotent — re-running is safe.
+- **Seeding:** `DataSeeder` runs automatically on startup in every environment. It is idempotent — re-running is safe.
 - **Multi-currency:** The `Money` value object supports any ISO 4217 currency code. Mixed-currency arithmetic is intentionally guarded at the domain level.
 - **Rate limiting:** Global — 60 req/min per IP. Auth endpoints — 10 req/5s per IP (sliding window, queue depth 5).
-- **Caching:** `GET /products` and `GET /categories` responses are Redis-cached. Admin reads bypass the cache.
-- **Email:** `EmailService` logs instead of sending. Swap `IEmailService` in `AddInfrastructure` to integrate SendGrid, AWS SES, or SMTP.
+- **Caching:** `GET /products` and `GET /categories` responses are Redis-cached (in-memory fallback when Redis is unavailable). Admin reads bypass the cache.
+- **Email:** provider is picked from configuration — Brevo → Resend → SMTP → a logging stub when none is configured.
+- **Cold starts:** `apiStatusInterceptor` (Angular) retries GET requests while the API wakes up and drives the status banner; POSTs are never retried.
 
 ---
 

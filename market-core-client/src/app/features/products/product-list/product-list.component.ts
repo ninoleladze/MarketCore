@@ -10,11 +10,12 @@ import { AuthService } from '../../../core/services/auth.service';
 import { Product } from '../../../core/models/product.models';
 import { Category } from '../../../core/models/category.models';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner.component';
+import { ErrorStateComponent } from '../../../shared/components/error-state/error-state.component';
 
 @Component({
   selector: 'app-product-list',
   standalone: true,
-  imports: [RouterLink, FormsModule, DecimalPipe, LoadingSpinnerComponent],
+  imports: [RouterLink, FormsModule, DecimalPipe, LoadingSpinnerComponent, ErrorStateComponent],
   templateUrl: './product-list.component.html',
   styleUrl: './product-list.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -32,6 +33,7 @@ export class ProductListComponent implements OnInit {
   products: Product[] = [];
   categories: Category[] = [];
   loading = true;
+  loadFailed = false;
 
   searchTerm = '';
   selectedCategoryId = '';
@@ -54,15 +56,12 @@ export class ProductListComponent implements OnInit {
       this.page = Number(params['page']) || 1;
       this.load();
     });
-
-    this.categoryService.getCategories().subscribe({
-      next: cats => { this.categories = cats ?? []; this.cdr.markForCheck(); },
-      error: () => {}
-    });
   }
 
   load(): void {
     this.loading = true;
+    this.loadFailed = false;
+    this.cdr.markForCheck();
     this.productService.getProducts(this.searchTerm, this.selectedCategoryId, this.page, this.pageSize).subscribe({
       next: result => {
         this.products = result.items ?? [];
@@ -71,10 +70,19 @@ export class ProductListComponent implements OnInit {
         this.cdr.markForCheck();
       },
       error: () => {
-        this.toast.error('Failed to load products.');
         this.loading = false;
+        this.loadFailed = true;
         this.cdr.markForCheck();
       }
+    });
+
+    if (this.categories.length === 0) this.loadCategories();
+  }
+
+  private loadCategories(): void {
+    this.categoryService.getCategories().subscribe({
+      next: cats => { this.categories = cats ?? []; this.cdr.markForCheck(); },
+      error: () => {}
     });
   }
 
