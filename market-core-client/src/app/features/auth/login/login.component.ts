@@ -29,6 +29,16 @@ export class LoginComponent {
   get email()    { return this.form.get('email'); }
   get password() { return this.form.get('password'); }
 
+  readonly demoAccounts = [
+    { label: 'Customer', hint: 'Browse, cart & checkout', email: 'buyer1@marketcore.dev' },
+    { label: 'Admin',    hint: 'Dashboard & products',  email: 'admin@marketcore.dev' },
+  ];
+
+  signInAsDemo(email: string): void {
+    this.form.setValue({ email, password: 'Password123!' });
+    this.submit();
+  }
+
   submit(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
