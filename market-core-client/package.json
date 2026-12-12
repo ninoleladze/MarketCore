@@ -9,7 +9,7 @@
     "test": "ng test"
   },
   "private": true,
-  "engines": { "node": "20.x" },
+  "engines": { "node": "26.x" },
   "dependencies": {
     "@angular/common": "^21.2.0",
     "@angular/compiler": "^21.2.0",
