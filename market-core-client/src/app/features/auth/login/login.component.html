@@ -6,6 +6,19 @@
       <p>Sign in to your MarketCore account</p>
     </div>
 
+    <div class="demo-panel">
+      <p class="demo-title">Just looking around? Use a demo account</p>
+      <div class="demo-buttons">
+        @for (acc of demoAccounts; track acc.email) {
+          <button type="button" class="demo-btn" [disabled]="loading" (click)="signInAsDemo(acc.email)">
+            <span class="demo-btn-label">{{ acc.label }}</span>
+            <span class="demo-btn-hint">{{ acc.hint }}</span>
+          </button>
+        }
+      </div>
+      <div class="demo-divider"><span>or sign in with your own account</span></div>
+    </div>
+
     <form [formGroup]="form" (ngSubmit)="submit()" class="auth-form">
       <div class="form-group">
         <label for="email">Email Address</label>

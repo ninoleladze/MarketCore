@@ -300,3 +300,5 @@
   .product-actions { flex-direction: column; }
   .page-container { padding: 6rem 1.2rem 4rem; }
 }
+
+@keyframes imgShimmer { to { background-position: -200% 0; } }

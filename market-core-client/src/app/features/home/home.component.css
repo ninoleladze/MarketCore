@@ -149,7 +149,7 @@
   text-transform: uppercase;
   color: var(--orange-300);
   margin-bottom: 1.5rem;
-  animation: fadeSlideUp 0.8s ease 0.2s both;
+  animation: fadeSlideUp 0.6s ease 0.05s both;
   font-family: var(--font-body);
   font-weight: 500;
 }
@@ -170,7 +170,7 @@
   letter-spacing: -0.03em;
   color: var(--neutral-50);
   margin-bottom: 1.5rem;
-  animation: fadeSlideUp 0.9s ease 0.38s both;
+  animation: fadeSlideUp 0.6s ease 0.12s both;
 }
 .hero-title em {
   font-style: italic;
@@ -182,7 +182,7 @@
   color: var(--neutral-400);
   line-height: 1.8;
   margin-bottom: 2.2rem;
-  animation: fadeSlideUp 0.9s ease 0.54s both;
+  animation: fadeSlideUp 0.6s ease 0.2s both;
   max-width: 440px;
 }
 
@@ -190,7 +190,7 @@
   display: flex;
   gap: 1rem;
   flex-wrap: wrap;
-  animation: fadeSlideUp 0.9s ease 0.7s both;
+  animation: fadeSlideUp 0.6s ease 0.28s both;
 }
 
 .btn-hero-primary {
@@ -255,7 +255,7 @@
   margin-top: 2.5rem;
   padding-top: 2rem;
   border-top: 1px solid rgba(255,255,255,0.07);
-  animation: fadeSlideUp 0.9s ease 0.88s both;
+  animation: fadeSlideUp 0.6s ease 0.36s both;
 }
 
 .trust-item {
@@ -294,7 +294,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  animation: fadeSlideUp 1s ease 0.5s both;
+  animation: fadeSlideUp 0.7s ease 0.15s both;
 }
 
 .showcase-card {
@@ -408,7 +408,7 @@
   gap: 0.45rem;
   z-index: 5;
   opacity: 0;
-  animation: fadeIn 1s ease 1.8s forwards;
+  animation: fadeIn 0.8s ease 0.8s forwards;
 }
 .scroll-hint span {
   font-size: 0.62rem;

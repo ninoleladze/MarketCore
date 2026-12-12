@@ -38,6 +38,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
 
   products:   Product[]  = [];
   categories: Category[] = [];
+  totalProducts = 0;
   loading = true;
   loadFailed = false;
 
@@ -59,6 +60,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     this.productService.getProducts('', '', 1, 8).subscribe({
       next: result => {
         this.products = result.items ?? [];
+        this.totalProducts = result.totalCount ?? this.products.length;
         this.loading = false;
         this.cdr.markForCheck();
 
