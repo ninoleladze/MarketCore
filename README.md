@@ -1,43 +1,53 @@
 # MarketCore
 
-> A production-grade full-stack e-commerce platform built with **.NET 8 Clean Architecture** on the backend and **Angular 21** on the frontend — featuring real-time order tracking via **SignalR**, role-based administration, a full shopping cart + checkout flow, and a navy + orange design system.
+**A full-stack e-commerce platform — .NET 8 Clean Architecture API + Angular 21 storefront, deployed and running live.**
+
+<p>
+  <a href="https://market-core-86ad.vercel.app"><img alt="Open live demo" src="https://img.shields.io/badge/▶_Live_Demo-market--core--86ad.vercel.app-e87722?style=for-the-badge"></a>
+  <a href="https://marketcore-api.onrender.com/swagger"><img alt="API docs" src="https://img.shields.io/badge/API_Docs-Swagger-0d1f3c?style=for-the-badge&logo=swagger"></a>
+</p>
+
+![MarketCore home page](docs/screenshots/home.jpg)
+
+### Try it in 30 seconds
+
+| Role | Email | Password |
+|---|---|---|
+| Customer | `buyer1@marketcore.dev` | `Password123!` |
+| Admin (dashboard at `/admin`) | `admin@marketcore.dev` | `Password123!` |
+
+> ⏳ Hosted on free plans: if nobody has visited for a while, the first load takes up to a minute while the
+> API wakes up. The site shows a *"Waking up the server…"* banner and retries on its own.
+
+### What this project shows
+
+- **Clean Architecture + DDD + CQRS** — Domain / Application / Infrastructure / API layers, MediatR commands and queries, FluentValidation pipeline, aggregates and domain events.
+- **Real-time updates** — order status changes are pushed to the customer instantly over **SignalR**.
+- **Security** — JWT auth with roles, PBKDF2 password hashing, rate limiting, email verification and password reset.
+- **Tested & automated** — xUnit unit tests plus API integration tests against a real MySQL in Docker (Testcontainers), run by **GitHub Actions** on every push.
+- **Deployed end to end** — Docker image on Render, MySQL-compatible TiDB Cloud database, Angular on Vercel, health checks and graceful handling of cold starts.
 
 ![.NET 8](https://img.shields.io/badge/.NET-8.0-512BD4?style=flat-square&logo=dotnet)
 ![Angular](https://img.shields.io/badge/Angular-21-DD0031?style=flat-square&logo=angular)
-![EF Core](https://img.shields.io/badge/EF_Core-8-512BD4?style=flat-square&logo=microsoftsqlserver)
-![SignalR](https://img.shields.io/badge/SignalR-10-00ADEF?style=flat-square&logo=microsoftazure)
-![Redis](https://img.shields.io/badge/Redis-7-DC382D?style=flat-square&logo=redis)
-![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=flat-square&logo=docker)
-![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)
+![EF Core](https://img.shields.io/badge/EF_Core-8-512BD4?style=flat-square)
+![SignalR](https://img.shields.io/badge/SignalR-real--time-00ADEF?style=flat-square)
+![MySQL](https://img.shields.io/badge/MySQL-TiDB_Cloud-4479A1?style=flat-square&logo=mysql&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Render-2496ED?style=flat-square&logo=docker&logoColor=white)
 [![CI](https://github.com/ninoleladze/MarketCore/actions/workflows/ci.yml/badge.svg)](https://github.com/ninoleladze/MarketCore/actions/workflows/ci.yml)
-
-## Live Demo
-
-| | URL |
-|---|---|
-| 🛍️ **Storefront** (Angular on Vercel) | **https://market-core-86ad.vercel.app** |
-| ⚙️ **API** (Docker on Render, data on TiDB Cloud) | https://marketcore-api.onrender.com/swagger |
-| ❤️ **Health** | https://marketcore-api.onrender.com/health |
-
-> **Demo login:** `admin@marketcore.dev` / `Password123!` (admin) — or `buyer1@marketcore.dev` / `Password123!` (customer).
->
-> The API runs on Render's free plan, which sleeps after 15 minutes without traffic. The first request
-> after that takes up to a minute while it wakes up — the storefront shows a *"Waking up the server…"*
-> banner during that time and retries automatically, so just give it a moment.
-
----
-
-
 
 ## Screenshots
 
-| Home | Catalogue |
+| Catalogue | Product detail |
 |---|---|
-| ![Home page](docs/screenshots/home.jpg) | ![Product catalogue](docs/screenshots/products.jpg) |
+| ![Product catalogue](docs/screenshots/products.jpg) | ![Product detail](docs/screenshots/product-detail.jpg) |
 
-| Product detail |
-|---|
-| ![Product detail](docs/screenshots/product-detail.jpg) |
+## Live URLs
+
+| | URL |
+|---|---|
+| 🛍️ Storefront (Angular on Vercel) | https://market-core-86ad.vercel.app |
+| ⚙️ API (Docker on Render) | https://marketcore-api.onrender.com/swagger |
+| ❤️ Health report | https://marketcore-api.onrender.com/health |
 
 ---
 
