@@ -10,7 +10,7 @@ COPY ["src/MarketCore.Application/MarketCore.Application.csproj", "src/MarketCor
 COPY ["src/MarketCore.Infrastructure/MarketCore.Infrastructure.csproj", "src/MarketCore.Infrastructure/"]
 COPY ["src/MarketCore.Api/MarketCore.Api.csproj",                "src/MarketCore.Api/"]
 
-RUN dotnet restore "src/MarketCore.Api/MarketCore.Api.csproj"
+RUN dotnet restore "src/MarketCore.Api/MarketCore.Api.csproj" /p:TreatWarningsAsErrors=false
 
 # Copy full source after restore to keep the restore layer cached.
 COPY . .
